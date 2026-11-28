@@ -71,10 +71,11 @@ export async function fanOut(opts: {
               prompt: b.prompt,
               tools: opts.readOnlyTools,
               // Спрацювання isStepCount тут МОВЧАЗНЕ: якщо на останньому кроці модель ще кличе інструмент, текст порожній
-              // (дослідження 2026-11-28: 4 смуги з 5 повернули ''). Тому на останньому дозволеному кроці інструменти
-              // вимкнено — модель мусить відповісти текстом із тим, що встигла прочитати.
+              // (дослідження 2026-11-28: 4 смуги з 5 повернули ''). Тому на останньому дозволеному кроці інструментів у
+              // запиті немає зовсім: самого toolChoice 'none' Gemini не послухався — траса research cfae23a4, крок 4
+              // кожної порожньої смуги закінчився finish_reasons=["tool-calls"] із виконаним інструментом.
               stopWhen: [isStepCount(budget.stepsPerBranch)],
-              prepareStep: ({ stepNumber }) => (stepNumber >= budget.stepsPerBranch - 1 ? { toolChoice: 'none' as const } : undefined),
+              prepareStep: ({ stepNumber }) => (stepNumber >= budget.stepsPerBranch - 1 ? { toolChoice: 'none' as const, activeTools: [] } : undefined),
               abortSignal: ac.signal,
               maxRetries: 0, // 429 не перепробовуємо: квота — справа брейкера, а не циклу повторів
               telemetry: {

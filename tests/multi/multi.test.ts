@@ -115,9 +115,11 @@ describe('fanOut: паралельне читання з межами', () => {
   });
   it('на останньому дозволеному кроці інструменти вимкнено (toolChoice none)', async () => {
     const choices: unknown[] = [];
+    const toolCounts: number[] = [];
     const m = new MockLanguageModelV4({
       doGenerate: async (opts) => {
         choices.push(opts.toolChoice?.type ?? 'auto');
+        toolCounts.push(opts.tools?.length ?? 0);
         return choices.length < 2
           ? { content: [{ type: 'tool-call', toolCallId: `c${choices.length}`, toolName: 'list_dir', input: '{}' }], finishReason: { unified: 'tool-calls', raw: undefined }, usage: usage(10, 1), warnings: [] }
           : text('готово');
@@ -125,6 +127,7 @@ describe('fanOut: паралельне читання з межами', () => {
     });
     const r = await fanOut({ model: m, readOnlyTools: readOnlyForkTools(fakeFork()), rounds: [[four[0]!]], budget: { ...DEFAULT_BUDGET, stepsPerBranch: 2 }, taskId: 't', stopLog: tmpFile('s.jsonl') });
     expect(choices).toEqual(['auto', 'none']);
+    expect(toolCounts).toEqual([4, 0]); // на останньому кроці інструментів у запиті немає зовсім
     expect(r.out[0]?.text).toBe('готово');
   });
   it('упала гілка — у failed і в ходах; 429 — QuotaError для брейкера', async () => {
