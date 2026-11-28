@@ -108,6 +108,25 @@ describe('fanOut: паралельне читання з межами', () => {
     expect(r).toMatchObject({ stop: 'token-ceiling', stopRound: 0 });
     expect(r.out).toHaveLength(4); // перевищення можливе на один раунд — чесне обмеження методу
   });
+  it('порожня смуга — у failed з помилкою EmptyLane, хоча хід і токени списано', async () => {
+    const r = await fanOut({ model: model('   '), readOnlyTools: {}, rounds: [[four[0]!]], budget: DEFAULT_BUDGET, taskId: 't', stopLog: tmpFile('s.jsonl') });
+    expect(r).toMatchObject({ out: [], failed: ['history'], spent: { calls: 1, input: 100 } });
+    expect(r.errors[0]).toMatchObject({ name: 'EmptyLane' });
+  });
+  it('на останньому дозволеному кроці інструменти вимкнено (toolChoice none)', async () => {
+    const choices: unknown[] = [];
+    const m = new MockLanguageModelV4({
+      doGenerate: async (opts) => {
+        choices.push(opts.toolChoice?.type ?? 'auto');
+        return choices.length < 2
+          ? { content: [{ type: 'tool-call', toolCallId: `c${choices.length}`, toolName: 'list_dir', input: '{}' }], finishReason: { unified: 'tool-calls', raw: undefined }, usage: usage(10, 1), warnings: [] }
+          : text('готово');
+      },
+    });
+    const r = await fanOut({ model: m, readOnlyTools: readOnlyForkTools(fakeFork()), rounds: [[four[0]!]], budget: { ...DEFAULT_BUDGET, stepsPerBranch: 2 }, taskId: 't', stopLog: tmpFile('s.jsonl') });
+    expect(choices).toEqual(['auto', 'none']);
+    expect(r.out[0]?.text).toBe('готово');
+  });
   it('упала гілка — у failed і в ходах; 429 — QuotaError для брейкера', async () => {
     const boom = new MockLanguageModelV4({ doGenerate: async () => { throw new Error('boom'); } });
     const r = await fanOut({ model: boom, readOnlyTools: {}, rounds: [[four[0]!]], budget: DEFAULT_BUDGET, taskId: 't', stopLog: tmpFile('s.jsonl') });

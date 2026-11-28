@@ -70,8 +70,11 @@ export async function fanOut(opts: {
               ...(opts.system === undefined ? {} : { system: opts.system }),
               prompt: b.prompt,
               tools: opts.readOnlyTools,
-              // Спрацювання isStepCount тут МОВЧАЗНЕ: гілка просто закінчує з тим, що встигла.
+              // Спрацювання isStepCount тут МОВЧАЗНЕ: якщо на останньому кроці модель ще кличе інструмент, текст порожній
+              // (дослідження 2026-11-28: 4 смуги з 5 повернули ''). Тому на останньому дозволеному кроці інструменти
+              // вимкнено — модель мусить відповісти текстом із тим, що встигла прочитати.
               stopWhen: [isStepCount(budget.stepsPerBranch)],
+              prepareStep: ({ stepNumber }) => (stepNumber >= budget.stepsPerBranch - 1 ? { toolChoice: 'none' as const } : undefined),
               abortSignal: ac.signal,
               maxRetries: 0, // 429 не перепробовуємо: квота — справа брейкера, а не циклу повторів
               telemetry: {
@@ -95,7 +98,12 @@ export async function fanOut(opts: {
           spent = addLost(spent, 0);
           continue;
         }
-        if (s.value.ok) {
+        if (s.value.ok && s.value.text.trim() === '') {
+          // Хід витрачено, токени звітовано, але відповіді немає — для зводу це така сама відсутня смуга, як упала.
+          spent = add(spent, s.value.usage, s.value.ms);
+          failed.push(s.value.lane);
+          errors.push({ stage: `read:${s.value.lane}`, name: 'EmptyLane', status: null, message: 'смуга повернула порожній текст' });
+        } else if (s.value.ok) {
           spent = add(spent, s.value.usage, s.value.ms);
           out.push({ lane: s.value.lane, text: s.value.text });
         } else {
