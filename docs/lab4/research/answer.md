@@ -2,15 +2,14 @@
 
 Питання: Чому buildURL відрізає #фрагмент лише тоді, коли серіалізовані параметри непорожні, і чи це задумано?
 
-Раундів: 2 · зупинка: no-new-cites · ходів: 8 · in 54953 / out 1640 · 184 с · trace cfae23a437bfef7196f41cdd26b0e10f
+Раундів: 2 · зупинка: no-new-cites · ходів: 8 · in 47780 / out 2769 · 198 с · trace 377afb7108574d50b4883f170dd24f62
 
-> НЕПОВНА: смуги history, blame, callers не дали результату.
+> НЕПОВНА: смуги history, blame, callers, tests не дали результату.
 
-Смуги history, blame та callers не дали результату, тому відповідь на питання, чому buildURL відрізає #фрагмент лише за непорожніх параметрів і чи це задумано, є НЕПОВНОЮ. Поведінку щодо відкидання фрагмента за наявності параметрів зафіксовано в юніт-тесті, а також у characterization-тесті для порожніх параметрів. Документація у README.md, CHANGELOG.md та теці docs жодних згадок про цю поведінку не містить.
+Смуги history, blame, callers, tests не дали результату — відповідь НЕПОВНА. У документації відсутні будь-які згадки чи пояснення щодо поведінки функції buildURL з фрагментами URL. Через відсутність результатів у смугах history та blame ми не можемо точно стверджувати, коли і навіщо зʼявилася ця поведінка.
 
 | твердження | цитата | детермінована перевірка | верифікатор |
 |---|---|---|---|
-| Поведінку з фрагментом фіксує тест should correct discard url hash mark | https://github.com/VitaliySysak/axios/blob/9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760/tests/unit/helpers/buildURL.test.js#L111 | існує | unknown |
-| Поведінку з порожніми params зафіксовано в characterization-тесті | tests/unit/helpers/buildURL.characterization.test.js:16 | брак: tests/unit/helpers/buildURL.characterization.test.js:16 на 9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760 не існує | — |
+| Пошук за словом hash у документації не дає результатів щодо поведінки buildURL з фрагментами URL | https://github.com/VitaliySysak/axios/blob/9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760/.github/copilot-instructions.md#L10 | існує | unknown |
 
-Цитат усього: 2; не підтверджено детермінованою перевіркою: 1.
+Цитат усього: 1; не підтверджено детермінованою перевіркою: 0.

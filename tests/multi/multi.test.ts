@@ -130,6 +130,20 @@ describe('fanOut: паралельне читання з межами', () => {
     expect(toolCounts).toEqual([4, 0]); // на останньому кроці інструментів у запиті немає зовсім
     expect(r.out[0]?.text).toBe('готово');
   });
+  it('модель кличе функцію навіть без інструментів (як gemini-3.5-flash-lite) — смугу дотискає окремий виклик', async () => {
+    let n = 0;
+    const m = new MockLanguageModelV4({
+      doGenerate: async (opts) => {
+        n++;
+        if (JSON.stringify(opts.prompt).includes('Інструментів більше немає')) return text('знайдено lib/helpers/buildURL.js:3');
+        return { content: [{ type: 'tool-call', toolCallId: `c${n}`, toolName: 'list_dir', input: '{}' }], finishReason: { unified: 'tool-calls', raw: undefined }, usage: usage(10, 1), warnings: [] };
+      },
+    });
+    const r = await fanOut({ model: m, readOnlyTools: readOnlyForkTools(fakeFork()), rounds: [[four[0]!]], budget: { ...DEFAULT_BUDGET, stepsPerBranch: 2 }, taskId: 't', stopLog: tmpFile('s.jsonl') });
+    expect(r.out).toEqual([{ lane: 'history', text: 'знайдено lib/helpers/buildURL.js:3' }]);
+    expect(r.recovered).toEqual(['history']);
+    expect(r.spent.calls).toBe(2); // дотиск — окремий хід у бюджеті
+  });
   it('упала гілка — у failed і в ходах; 429 — QuotaError для брейкера', async () => {
     const boom = new MockLanguageModelV4({ doGenerate: async () => { throw new Error('boom'); } });
     const r = await fanOut({ model: boom, readOnlyTools: {}, rounds: [[four[0]!]], budget: DEFAULT_BUDGET, taskId: 't', stopLog: tmpFile('s.jsonl') });

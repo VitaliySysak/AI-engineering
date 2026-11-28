@@ -25,7 +25,7 @@ export const MAX_RESEARCH_CLAIMS = 5;
 /** Менше трьох тверджень — це не дослідження, а переказ одного рядка (прогін 2026-11-28 дав одне). */
 export const MIN_RESEARCH_CLAIMS = 3;
 
-export const RESEARCH_BUDGET: Budget = { maxBranches: 5, maxTurns: 14, stepsPerBranch: 4, tokenCeiling: 300_000, wallClockMs: 420_000 };
+export const RESEARCH_BUDGET: Budget = { maxBranches: 5, maxTurns: 20, stepsPerBranch: 4, tokenCeiling: 300_000, wallClockMs: 420_000 };
 
 export const researchClaimSchema = z.object({
   text: z.string().min(1),
