@@ -1,8 +1,14 @@
 [
   {
     "sha": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
-    "file": "lib/helpers/buildURL.js",
-    "line": 32,
-    "claim": "Ранній вихід через відсутність параметрів відбувається у lib/helpers/buildURL.js:32"
+    "file": "tests/unit/helpers/buildURL.test.js",
+    "line": 111,
+    "claim": "Поведінку з фрагментом фіксує тест should correct discard url hash mark"
+  },
+  {
+    "sha": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+    "file": "tests/unit/helpers/buildURL.characterization.test.js",
+    "line": 16,
+    "claim": "Поведінку з порожніми params зафіксовано в characterization-тесті"
   }
 ]

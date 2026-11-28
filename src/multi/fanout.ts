@@ -84,7 +84,8 @@ export async function fanOut(opts: {
                 recordOutputs: false,
               },
             });
-            return { ok: true as const, lane: b.lane, text: r.text, usage: r.totalUsage, ms: performance.now() - t0 };
+            const why = `finish=${r.finishReason} кроків=${r.steps.length} викликів інструментів=${r.steps.reduce((n, s) => n + s.toolCalls.length, 0)} останній крок=${r.steps.at(-1)?.finishReason ?? '—'}`;
+            return { ok: true as const, lane: b.lane, text: r.text, usage: r.totalUsage, ms: performance.now() - t0, why };
           } catch (error) {
             // скасована або впала гілка теж списала хід із квоти
             return { ok: false as const, lane: b.lane, ms: performance.now() - t0, error };
@@ -102,7 +103,7 @@ export async function fanOut(opts: {
           // Хід витрачено, токени звітовано, але відповіді немає — для зводу це така сама відсутня смуга, як упала.
           spent = add(spent, s.value.usage, s.value.ms);
           failed.push(s.value.lane);
-          errors.push({ stage: `read:${s.value.lane}`, name: 'EmptyLane', status: null, message: 'смуга повернула порожній текст' });
+          errors.push({ stage: `read:${s.value.lane}`, name: 'EmptyLane', status: null, message: `смуга повернула порожній текст (${s.value.why})` });
         } else if (s.value.ok) {
           spent = add(spent, s.value.usage, s.value.ms);
           out.push({ lane: s.value.lane, text: s.value.text });
