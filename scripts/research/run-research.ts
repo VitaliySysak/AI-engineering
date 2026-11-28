@@ -82,7 +82,9 @@ async function main(): Promise<void> {
         s.end();
       }
     });
-    recordOutcome({ ok: true, reason: null }, new Date(), BREAKER_MULTI);
+    // Квота на будь-якому етапі відкриває брейкер, але зроблене до неї зберігається нижче.
+    recordOutcome(r.quotaAt === null ? { ok: true, reason: null } : { ok: false, reason: 'quota' }, new Date(), BREAKER_MULTI);
+    if (r.quotaAt !== null) console.log(`квота на етапі ${r.quotaAt}: брейкер відкрито, результат до цього етапу записано`);
     mkdirSync('docs/lab4/research', { recursive: true });
     writeFileSync('docs/lab4/research/answer.md', renderAnswer(r, root, traceId), 'utf8');
     writeFileSync('docs/lab4/research-cites.json', `${JSON.stringify(r.claims.filter((c) => c.cite !== null).map((c) => ({ ...c.cite, claim: c.text })), null, 2)}\n`, 'utf8');

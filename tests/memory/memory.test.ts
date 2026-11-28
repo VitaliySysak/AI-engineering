@@ -132,6 +132,13 @@ describe('дослідження: раунди й критерій зупинк�
     expect(res.verdicts).toHaveLength(3);
     expect(res.lanes.map((l) => l.lane)).toEqual(['history', 'blame', 'callers', 'tests', 'docs']);
   });
+  it('квота верифікатора не стирає читання й звід: твердження «не перевірено», quotaAt = verify', async () => {
+    const r = repo();
+    const limited = new MockLanguageModelV4({ doGenerate: async () => { throw Object.assign(new Error('Rate limit exceeded: free-models-per-day'), { statusCode: 429 }); } });
+    const res = await research({ question: 'чому?', module: 'lib/a.js', root: r.dir, zeroSha: r.first, readerModel: lane, synthModel: json({ answer: 'бо так', claims: three }), verifierModel: limited, stopLog: tmp('s.jsonl') });
+    expect(res).toMatchObject({ quotaAt: 'verify', answer: 'бо так', citesTotal: 3 });
+    expect(res.verdicts.map((v) => v.verdict)).toEqual(['unknown', 'unknown', 'unknown']);
+  });
   it('одне твердження — замало навіть із цитатою: раунд добору', async () => {
     const r = repo();
     const res = await research({ question: 'чому?', module: 'lib/a.js', root: r.dir, zeroSha: r.first, readerModel: lane, synthModel: json({ answer: 'бо так', claims: [three[0]] }), verifierModel: pass, stopLog: tmp('s.jsonl') });

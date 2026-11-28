@@ -15,7 +15,7 @@ import { generateText, Output } from 'ai';
 import { z } from 'zod';
 
 import { add, addLost, describeError, empty, type Budget, type Spent, type StageError, type Stop } from '../multi/budget';
-import { fanOut, type Branch, type BranchOut, type Model } from '../multi/fanout';
+import { fanOut, isQuotaError, type Branch, type BranchOut, type Model } from '../multi/fanout';
 import { researchForkTools } from '../multi/fork-tools';
 import { verifyClaims } from '../multi/verify-claims';
 import type { VerifyReport } from '../verify/schema';
@@ -102,6 +102,8 @@ export type ResearchResult = {
   citesBad: number;
   /** Що повернула кожна смуга (до 1500 символів) — без цього не розібрати, чому звід вийшов тонким. */
   lanes: { lane: string; text: string }[];
+  /** Етап, на якому провайдер відмовив за квотою (результат ДО нього збережено), або null. */
+  quotaAt: string | null;
 };
 
 async function synth(model: Model, question: string, outs: BranchOut[], failed: string[], taskId: string) {
@@ -141,6 +143,7 @@ export async function research(opts: {
   let answer: string | null = null;
   let rounds = 0;
   let stopReason: ResearchResult['stopReason'] = 'no-draft';
+  let quotaAt: string | null = null;
   const timeLeft = () => budget.wallClockMs - (performance.now() - wall0);
   /** Стоп за змістом: щонайменше MIN тверджень, і в кожного існує цитата. */
   const complete = () => checked.length >= MIN_RESEARCH_CLAIMS && checked.every((c) => c.why === null);
@@ -200,10 +203,20 @@ export async function research(opts: {
   const room = Math.max(0, budget.maxTurns - spent.calls);
   if (good.length > 0 && timeLeft() > 0) {
     const forVerifier = good.slice(0, room).map((c) => (c.cite!.file === undefined ? { text: c.text, sha: c.cite!.sha } : { text: c.text, path: c.cite!.file, line: c.cite!.line! }));
-    const v = await verifyClaims({ model: opts.verifierModel, root: opts.root, claims: forVerifier, taskId });
-    for (const c of v.calls) spent = c.usage === null ? addLost(spent, c.ms) : add(spent, c.usage, c.ms);
-    errors.push(...v.errors);
-    verdicts = v.report.results;
+    try {
+      const v = await verifyClaims({ model: opts.verifierModel, root: opts.root, claims: forVerifier, taskId });
+      for (const c of v.calls) spent = c.usage === null ? addLost(spent, c.ms) : add(spent, c.usage, c.ms);
+      errors.push(...v.errors);
+      verdicts = v.report.results;
+    } catch (error) {
+      // Квота верифікатора (прогін 2026-11-29: OpenRouter free-models-per-day) не має стирати вже зроблене читання й звід:
+      // твердження лишаються «не перевірено», а квоту зверху бачить брейкер через quotaAt.
+      if (!isQuotaError(error)) throw error;
+      spent = addLost(spent, 0);
+      errors.push(describeError('verify', error));
+      quotaAt = 'verify';
+      verdicts = forVerifier.map((_, i) => ({ id: `c${i + 1}`, verdict: 'unknown' as const, reason: 'не перевірено: квота верифікатора', evidence: '' }));
+    }
   }
 
   return {
@@ -221,5 +234,6 @@ export async function research(opts: {
     citesTotal: checked.length,
     citesBad: checked.filter((c) => c.why !== null).length,
     lanes: outs.map((o) => ({ lane: o.lane, text: o.text.slice(0, 1500) })),
+    quotaAt,
   };
 }
