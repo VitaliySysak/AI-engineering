@@ -1,8 +1,24 @@
 [
   {
+    "sha": "81eaa3db",
+    "claim": "Коміт 81eaa3db пояснює, що параметри не повинні додаватися після #, оскільки клієнт відрізає все після хешу."
+  },
+  {
     "sha": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
-    "file": ".github/copilot-instructions.md",
-    "line": 10,
-    "claim": "Пошук за словом hash у документації не дає результатів щодо поведінки buildURL з фрагментами URL"
+    "file": "lib/helpers/buildURL.js",
+    "line": 59,
+    "claim": "Перевірка if (serializedParams) була додана, щоб рядок з параметрами не додавався всередину самого #фрагмента URL."
+  },
+  {
+    "sha": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+    "file": "tests/unit/helpers/buildURL.characterization.test.js",
+    "line": 18,
+    "claim": "Тести у файлі tests/unit/helpers/buildURL.characterization.test.js на рядку 18 чітко фіксують збереження хешу при порожніх параметрах."
+  },
+  {
+    "sha": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+    "file": "README.md",
+    "line": 1,
+    "claim": "У документації не задокументовано поведінку щодо видалення або збереження #фрагмента залежно від наявності чи порожнечі параметрів."
   }
 ]
