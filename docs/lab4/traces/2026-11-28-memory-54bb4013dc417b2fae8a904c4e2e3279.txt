@@ -1,0 +1,29 @@
+trace_id: 54bb4013dc417b2fae8a904c4e2e3279
+клас: memory
+корінь: lab4-multi q1/single+mem
+час: 2026-11-28T23:00:11.214Z
+спанів: 23
+
+lab4-multi q1/single+mem [SPAN] 38997 мс
+  invoke_agent gemini-3.5-flash-lite [AGENT] 10478 мс · gen_ai.usage.output_tokens=1152 gen_ai.usage.input_tokens=5899 gen_ai.response.finish_reasons=["stop"] gen_ai.agent.name=q1-single/single gen_ai.request.model=gemini-3.5-flash-lite gen_ai.provider.name=gcp.gemini gen_ai.operation.name=invoke_agent
+    step 1 [SPAN] 942 мс · gen_ai.operation.name=agent_step
+      chat gemini-3.5-flash-lite [GENERATION] 830 мс · gen_ai.usage.output_tokens=139 gen_ai.usage.input_tokens=1239 gen_ai.response.model=gemini-3.5-flash-lite gen_ai.response.finish_reasons=["tool-calls"] gen_ai.request.model=gemini-3.5-flash-lite gen_ai.provider.name=gcp.gemini gen_ai.operation.name=chat · usage input=1239 output=139 input_cached_tokens=0 total=1378
+      git_history [TOOL] 109 мс · gen_ai.tool.name=git_history gen_ai.operation.name=execute_tool
+      search_code [TOOL] 109 мс · gen_ai.tool.name=search_code gen_ai.operation.name=execute_tool
+      read_file [TOOL] 109 мс · gen_ai.tool.name=read_file gen_ai.operation.name=execute_tool
+      search_code [TOOL] 109 мс · gen_ai.tool.name=search_code gen_ai.operation.name=execute_tool
+      read_file [TOOL] 109 мс · gen_ai.tool.name=read_file gen_ai.operation.name=execute_tool
+    step 2 [SPAN] 9521 мс · gen_ai.operation.name=agent_step
+      chat gemini-3.5-flash-lite [GENERATION] 9521 мс · gen_ai.usage.output_tokens=1013 gen_ai.usage.input_tokens=4660 gen_ai.response.model=gemini-3.5-flash-lite gen_ai.response.finish_reasons=["stop"] gen_ai.request.model=gemini-3.5-flash-lite gen_ai.provider.name=gcp.gemini gen_ai.operation.name=chat · usage input=4660 output=1013 input_cached_tokens=0 total=5673
+  invoke_agent gemini-3.5-flash-lite [AGENT] 5956 мс · gen_ai.usage.output_tokens=316 gen_ai.usage.input_tokens=1651 gen_ai.response.finish_reasons=["stop"] gen_ai.agent.name=q1-single/synthesize gen_ai.request.model=gemini-3.5-flash-lite gen_ai.provider.name=gcp.gemini gen_ai.operation.name=invoke_agent
+    step 1 [SPAN] 5956 мс · gen_ai.operation.name=agent_step
+      chat gemini-3.5-flash-lite [GENERATION] 5956 мс · gen_ai.usage.output_tokens=316 gen_ai.usage.input_tokens=1651 gen_ai.response.model=gemini-3.5-flash-lite gen_ai.response.finish_reasons=["stop"] gen_ai.request.model=gemini-3.5-flash-lite gen_ai.provider.name=gcp.gemini gen_ai.operation.name=chat · usage input=1651 output=316 input_cached_tokens=0 total=1967
+  invoke_agent nvidia/nemotron-3-ultra-550b-a55b:free [AGENT] 7582 мс · gen_ai.usage.output_tokens=404 gen_ai.usage.input_tokens=322 gen_ai.response.finish_reasons=["stop"] gen_ai.agent.name=q1-single/verify-c1 gen_ai.request.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.provider.name=openrouter gen_ai.operation.name=invoke_agent
+    step 1 [SPAN] 7581 мс · gen_ai.operation.name=agent_step
+      chat nvidia/nemotron-3-ultra-550b-a55b:free [GENERATION] 7581 мс · gen_ai.usage.output_tokens=404 gen_ai.usage.input_tokens=322 gen_ai.response.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.response.finish_reasons=["stop"] gen_ai.request.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.provider.name=openrouter gen_ai.operation.name=chat · usage input=322 output=404 input_cached_tokens=0 input_cache_creation=0 total=726
+  invoke_agent nvidia/nemotron-3-ultra-550b-a55b:free [AGENT] 9737 мс · gen_ai.usage.output_tokens=447 gen_ai.usage.input_tokens=569 gen_ai.response.finish_reasons=["stop"] gen_ai.agent.name=q1-single/verify-c2 gen_ai.request.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.provider.name=openrouter gen_ai.operation.name=invoke_agent
+    step 1 [SPAN] 9736 мс · gen_ai.operation.name=agent_step
+      chat nvidia/nemotron-3-ultra-550b-a55b:free [GENERATION] 9736 мс · gen_ai.usage.output_tokens=447 gen_ai.usage.input_tokens=569 gen_ai.response.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.response.finish_reasons=["stop"] gen_ai.request.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.provider.name=openrouter gen_ai.operation.name=chat · usage input=569 output=447 input_cached_tokens=0 input_cache_creation=0 total=1016
+  invoke_agent nvidia/nemotron-3-ultra-550b-a55b:free [AGENT] 5162 мс · gen_ai.usage.output_tokens=270 gen_ai.usage.input_tokens=303 gen_ai.response.finish_reasons=["stop"] gen_ai.agent.name=q1-single/verify-c3 gen_ai.request.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.provider.name=openrouter gen_ai.operation.name=invoke_agent
+    step 1 [SPAN] 5161 мс · gen_ai.operation.name=agent_step
+      chat nvidia/nemotron-3-ultra-550b-a55b:free [GENERATION] 5161 мс · gen_ai.usage.output_tokens=270 gen_ai.usage.input_tokens=303 gen_ai.response.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.response.finish_reasons=["stop"] gen_ai.request.model=nvidia/nemotron-3-ultra-550b-a55b:free gen_ai.provider.name=openrouter gen_ai.operation.name=chat · usage input=303 output=270 input_cached_tokens=0 input_cache_creation=0 total=573
