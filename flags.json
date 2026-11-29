@@ -1,5 +1,5 @@
 {
   "enabled": true,
-  "dailyTokenCeiling": 200000,
+  "dailyTokenCeiling": 1500,
   "dailyAudioCalls": 60
 }
