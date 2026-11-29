@@ -1,0 +1,43 @@
+{
+  "task_id": "f-02",
+  "agent_path": "claude-code -p",
+  "model": "haiku",
+  "artifact_dir": "axios:lab4-evidence/harness/f-02-1795948391361",
+  "started_at": "2026-11-29T10:33:11.361Z",
+  "ended_at": "2026-11-29T10:33:24.905Z",
+  "duration_s": 13.544,
+  "exit_status": "ok",
+  "exit_code": 0,
+  "acceptance": [
+    {
+      "cmd": "npx vitest run --project unit tests/unit/helpers/combineURLs.test.js tests/unit/helpers/buildURL.characterization.test.js",
+      "exit": 0
+    },
+    {
+      "cmd": "npx eslint lib/helpers/combineURLs.js",
+      "exit": 0
+    },
+    {
+      "cmd": "git diff --exit-code -- tests",
+      "exit": 0
+    }
+  ],
+  "acceptance_passed": true,
+  "security": {
+    "ok": true,
+    "findings": []
+  },
+  "session_id": "d0798357-8c5d-4829-8da1-3ade7131c143",
+  "result_subtype": "success",
+  "num_turns": 5,
+  "input_tokens": 48043,
+  "cache_read_tokens": 38762,
+  "output_tokens": 1157,
+  "permission_denials": 1,
+  "cost_usd_estimate": 0.0028217200000000007,
+  "quota_hit": false,
+  "trace_id": "6d1baa1258a3c660f86d779b7959d3b3",
+  "gates": {},
+  "fork_base": "c99ba7ccaaac34310e0e9fa6ed9d22252164d195",
+  "repo": "fork"
+}

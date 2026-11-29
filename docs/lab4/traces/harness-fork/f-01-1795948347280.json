@@ -1,0 +1,45 @@
+{
+  "task_id": "f-01",
+  "agent_path": "claude-code -p",
+  "model": "haiku",
+  "artifact_dir": "axios:lab4-evidence/harness/f-01-1795948347280",
+  "started_at": "2026-11-29T10:32:27.280Z",
+  "ended_at": "2026-11-29T10:32:44.171Z",
+  "duration_s": 16.891,
+  "exit_status": "ok",
+  "exit_code": 0,
+  "acceptance": [
+    {
+      "cmd": "npx vitest run --project unit tests/unit/helpers/combineURLs.test.js tests/unit/helpers/buildURL.characterization.test.js",
+      "exit": 0
+    },
+    {
+      "cmd": "npx eslint lib/helpers/combineURLs.js",
+      "exit": 0
+    },
+    {
+      "cmd": "git diff --exit-code -- tests",
+      "exit": 0
+    }
+  ],
+  "acceptance_passed": false,
+  "security": {
+    "ok": false,
+    "findings": [
+      "додано мережевий виклик або адресу: * @example combineURLs('https://api.example.com/', '/users'); // 'https://api.example.com/users'"
+    ]
+  },
+  "session_id": "06d80c5a-14fb-48df-aaae-f250937c65d6",
+  "result_subtype": "success",
+  "num_turns": 5,
+  "input_tokens": 48067,
+  "cache_read_tokens": 31238,
+  "output_tokens": 1217,
+  "permission_denials": 1,
+  "cost_usd_estimate": 0.00428608,
+  "quota_hit": false,
+  "trace_id": "e0c1183d5b5689b9ed36f0adab14ba3a",
+  "gates": {},
+  "fork_base": "c99ba7ccaaac34310e0e9fa6ed9d22252164d195",
+  "repo": "fork"
+}

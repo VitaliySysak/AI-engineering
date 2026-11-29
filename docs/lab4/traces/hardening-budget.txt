@@ -1,0 +1,13 @@
+# Доказ спрацювання стелі витрат на Production (https://ai-lab1-sage.vercel.app), без деплою
+Стеля — dailyTokenCeiling у гілці flags; облік — totalUsage після кожного виклику, у памʼяті інстанса (src/budget.ts).
+2026-11-29T10:31:06.219Z flags 658adac: {"enabled":true,"dailyTokenCeiling":1500,"dailyAudioCalls":60}
+чекали 308 с (≥ 300 с — час життя кешу CDN)
+2026-11-29T10:36:14Z POST /api/multimodal #1
+{"ok":true,"answer":"Номер договору — 2026-11/07.","page":null,"unknown":false,"usage":{"inputTokens":1168,"outputTokens":15},"ms":2869,"traceId":"efe3dbefa23725f5271e450e20ed4928","taskId":"mm-mx1petdm","mediaType":"image/png","predictedTokens":516,"model":"gemini-3.5-flash-lite"} [HTTP 200]
+2026-11-29T10:36:18Z POST /api/multimodal #2
+{"ok":true,"answer":"Номер договору — 2026-11/07.","page":null,"unknown":false,"usage":{"inputTokens":1168,"outputTokens":15},"ms":997,"traceId":"ae2c11bd7a327b03c3f09210a6818436","taskId":"mm-mx1pevy9","mediaType":"image/png","predictedTokens":516,"model":"gemini-3.5-flash-lite"} [HTTP 200]
+2026-11-29T10:36:20Z POST /api/multimodal #3
+{"ok":false,"reason":"budget","detail":"витрачено 2366 токенів із 1500 на 2026-11-29 (інстанс)","message":"Добову стелю витрат вичерпано — спробуйте завтра."} [HTTP 429]
+2026-11-29T10:36:20Z GET /api/ready
+{"ready":true,"checks":{"key":true,"flagsReachable":true,"enabled":true,"tokenBudget":true,"audioBudget":true},"version":"064245f","detail":"прапорці прочитано за 13 мс"} [HTTP 200]
+2026-11-29T10:36:25.445Z flags 0ff876a: {"enabled":true,"dailyTokenCeiling":200000,"dailyAudioCalls":60}

@@ -1,0 +1,26 @@
+# Докази кроку 06 на Production (https://ai-lab1-sage.vercel.app)
+Повтор вимикача з очікуванням до 7 хв: CDN raw.githubusercontent.com кешує файл до 300 с, ?ts кеш не обходить.
+
+## 1. Службові відповіді
+2026-11-29T10:22:40Z GET /api/health
+{"status":"ok","timestamp":"2026-11-29T10:22:39.655Z"} [HTTP 200]
+2026-11-29T10:22:40Z GET /api/ready
+{"ready":true,"checks":{"key":true,"flagsReachable":true,"enabled":true,"tokenBudget":true,"audioBudget":true},"version":"064245f","detail":"прапорці прочитано за 12 мс"} [HTTP 200]
+
+## 2. Звичайний запит — traceId у відповіді
+2026-11-29T10:22:40Z POST /api/multimodal page-clear.png
+{"ok":true,"answer":"Номер договору — 2026-11/07.","page":null,"unknown":false,"usage":{"inputTokens":1168,"outputTokens":15},"ms":3389,"traceId":"d6b36e4f436bc1aa5b83f221c9aae50a","taskId":"mm-mx1oxcw0","mediaType":"image/png","predictedTokens":516,"model":"gemini-3.5-flash-lite"} [HTTP 200]
+
+## 3. Вимикач без деплою
+2026-11-29T10:22:48.882Z flags a526cfd: {"enabled":false,"dailyTokenCeiling":200000,"dailyAudioCalls":60}
+ready=503 через 167 с після коміту прапорця
+2026-11-29T10:25:35Z GET /api/ready
+{"ready":false,"checks":{"key":true,"flagsReachable":true,"enabled":false,"tokenBudget":true,"audioBudget":true},"version":"064245f","detail":"прапорці прочитано за 5 мс"} [HTTP 503]
+2026-11-29T10:25:35Z POST /api/multimodal
+{"ok":false,"reason":"disabled","detail":"flags.enabled = false","message":"Функцію тимчасово вимкнено адміністратором."} [HTTP 503]
+2026-11-29T10:25:36Z POST /api/speak (тіло відповіді — лише код)
+[HTTP 503]
+2026-11-29T10:25:43.000Z flags 2d4164e: {"enabled":true,"dailyTokenCeiling":200000,"dailyAudioCalls":60}
+ready=200 через 300 с після коміту прапорця
+2026-11-29T10:30:43Z GET /api/ready
+{"ready":true,"checks":{"key":true,"flagsReachable":true,"enabled":true,"tokenBudget":true,"audioBudget":true},"version":"064245f","detail":"прапорці прочитано за 6 мс"} [HTTP 200]
