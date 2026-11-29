@@ -37,7 +37,7 @@ export type AskResult = { answer: string; page: number | null; unknown: boolean;
  * file === null — текстова база: ТОЙ САМИЙ промпт без файлу. Прогноз токенів файлу порівнюється з різницею між викликом
  * із файлом і цією базою, а не з повним inputTokens.
  */
-export async function askAboutFile(args: { model: Model; question: string; file: { bytes: Uint8Array; mediaType: string; filename?: string } | null; abortSignal?: AbortSignal }): Promise<AskResult> {
+export async function askAboutFile(args: { model: Model; question: string; file: { bytes: Uint8Array; mediaType: string; filename?: string } | null; abortSignal?: AbortSignal; taskId?: string }): Promise<AskResult> {
   const t0 = performance.now();
   const r = await generateText({
     model: args.model,
@@ -53,7 +53,8 @@ export async function askAboutFile(args: { model: Model; question: string; file:
         ],
       },
     ],
-    telemetry: { isEnabled: true, functionId: `multimodal/${args.file?.mediaType ?? 'text-baseline'}`, recordInputs: false, recordOutputs: false },
+    // functionId → gen_ai.agent.name: за ним (і за taskId) прогін шукається в Langfuse
+    telemetry: { isEnabled: true, functionId: `${args.taskId ?? 'multimodal'}/${args.file?.mediaType ?? 'text-baseline'}`, recordInputs: false, recordOutputs: false },
   });
   return {
     answer: r.text.trim(),

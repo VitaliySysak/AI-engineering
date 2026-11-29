@@ -20,12 +20,15 @@ export const MultimodalResponse = z.discriminatedUnion('ok', [
       predictedTokens: z.number().int().nullable(),
       model: z.string(),
       ms: z.number().int().min(0),
+      /** Корінний спан запиту (крок 06): за ним траса відкривається в Langfuse. */
+      traceId: z.string(),
+      taskId: z.string(),
     })
     .strict(),
   z
     .object({
       ok: z.literal(false),
-      reason: z.enum(['size', 'mediaType', 'mismatch', 'empty', 'missing', 'quota', 'model']),
+      reason: z.enum(['size', 'mediaType', 'mismatch', 'empty', 'missing', 'quota', 'model', 'disabled', 'budget']),
       detail: z.string(),
       /** Те, що людина бачить замість сирої помилки. */
       message: z.string(),

@@ -3,6 +3,9 @@ import { performance } from 'node:perf_hooks';
 import { MAX_BYTES } from '../../../src/multimodal/limits';
 import { listen, STT_MODEL_ID } from '../../../src/multimodal/speak';
 import { TranscribeResponse } from '../../../src/transcribe';
+import { spendAudioCall } from '../../../src/budget';
+import { flushTelemetryAfterResponse, gate } from '../../../src/guard';
+import { withTaskSpan } from '../../../src/telemetry/task-span';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60; // довге аудіо впирається не в токени, а в 300 с функції Hobby
@@ -17,10 +20,15 @@ export async function POST(req: Request) {
   if (!(audio instanceof File)) return fail(400, 'missing', 'Надішліть аудіо в полі audio.');
   if (audio.size > MAX_BYTES) return fail(413, 'size', `Аудіо завелике: до ${(MAX_BYTES / 1_000_000).toFixed(1)} MB.`);
   if (!audio.type.startsWith('audio/')) return fail(415, 'mediaType', `Це не аудіо (${audio.type || 'тип не вказано'}).`);
+  const g = await gate('audio');
+  if (!g.ok) return fail(g.status, g.reason, g.message);
+  flushTelemetryAfterResponse();
   const t0 = performance.now();
   try {
-    const r = await listen(new Uint8Array(await audio.arrayBuffer()));
-    return Response.json({ ok: true, ...r, model: STT_MODEL_ID, ms: Math.round(performance.now() - t0) } satisfies TranscribeResponse);
+    spendAudioCall();
+    const bytes = new Uint8Array(await audio.arrayBuffer());
+    const { r, traceId } = await withTaskSpan('lab4-transcribe', `stt-${Date.now().toString(36)}`, async (traceId) => ({ r: await listen(bytes), traceId }));
+    return Response.json({ ok: true, ...r, model: STT_MODEL_ID, ms: Math.round(performance.now() - t0), traceId } satisfies TranscribeResponse);
   } catch (error) {
     const e = error as { statusCode?: number; message?: string };
     const quota = e.statusCode === 429 || /RESOURCE_EXHAUSTED|quota/i.test(e.message ?? '');

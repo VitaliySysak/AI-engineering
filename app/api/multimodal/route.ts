@@ -3,6 +3,9 @@ import { askAboutFile, VISION_MODEL_ID } from '../../../src/multimodal/ask';
 import { checkUpload, humanReason, MAX_BYTES, MAX_QUESTION } from '../../../src/multimodal/limits';
 import { predictTokens } from '../../../src/multimodal/predict';
 import { google } from '../../../src/multimodal/speak';
+import { spendTokens } from '../../../src/budget';
+import { flushTelemetryAfterResponse, gate } from '../../../src/guard';
+import { withTaskSpan } from '../../../src/telemetry/task-span';
 
 export const dynamic = 'force-dynamic'; // відповідь залежить від завантаженого файлу
 export const maxDuration = 60; // Hobby: максимум 300 с; мультимодальний виклик укладається в десятки секунд
@@ -42,11 +45,20 @@ export async function POST(req: Request) {
     upload = { bytes, mediaType: full.type, filename: file.name };
   }
 
+  // Вимикач і стеля — ПІСЛЯ перевірок файлу (вони без мережі) і ПЕРЕД викликом моделі.
+  const g = await gate('tokens');
+  if (!g.ok) return reject(g.status, g.reason, g.detail, g.message);
+
+  flushTelemetryAfterResponse();
+  const taskId = `mm-${Date.now().toString(36)}`;
   try {
-    const r = await askAboutFile({ model: google()(VISION_MODEL_ID), question, file: upload });
+    const { r, traceId } = await withTaskSpan('lab4-multimodal', taskId, async (traceId) => ({ r: await askAboutFile({ model: google()(VISION_MODEL_ID), question, file: upload, taskId }), traceId }));
+    spendTokens(r.usage.inputTokens, r.usage.outputTokens);
     return Response.json({
       ok: true,
       ...r,
+      traceId,
+      taskId,
       mediaType: upload?.mediaType ?? null,
       predictedTokens: upload === null ? null : predictTokens(upload.bytes, upload.mediaType) ?? null,
       model: VISION_MODEL_ID,

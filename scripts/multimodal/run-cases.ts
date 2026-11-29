@@ -143,7 +143,7 @@ async function main(): Promise<void> {
 function summarize(body: unknown): unknown {
   if (body === null || typeof body !== 'object') return body;
   const b = body as Record<string, unknown>;
-  const keep = ['ok', 'reason', 'detail', 'answer', 'page', 'unknown', 'usage', 'predictedTokens', 'model', 'ms', 'text', 'language', 'seconds', 'audioBytes', 'audioType', 'audioFormat'];
+  const keep = ['ok', 'reason', 'detail', 'traceId', 'taskId', 'answer', 'page', 'unknown', 'usage', 'predictedTokens', 'model', 'ms', 'text', 'language', 'seconds', 'audioBytes', 'audioType', 'audioFormat'];
   return Object.fromEntries(Object.entries(b).filter(([key]) => keep.includes(key)));
 }
 

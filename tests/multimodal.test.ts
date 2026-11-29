@@ -47,6 +47,25 @@ describe('POST /api/multimodal — відмови до моделі', () => {
   });
 });
 
+describe('POST /api/multimodal — вимикач і стеля (крок 06), без моделі', () => {
+  const PNG_OK = new Uint8Array([...PNG]);
+  const stubFlags = async (body: object) => {
+    const { vi } = await import('vitest');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body))));
+    return vi;
+  };
+  it('вимикач опущено — 503 disabled, до моделі не доходить', async () => {
+    const vi = await stubFlags({ enabled: false, dailyTokenCeiling: 1000, dailyAudioCalls: 10 });
+    expect(await rejected(await post({ bytes: PNG_OK, type: 'image/png' }))).toMatchObject({ status: 503, reason: 'disabled' });
+    vi.unstubAllGlobals();
+  });
+  it('стеля 0 токенів — 429 budget', async () => {
+    const vi = await stubFlags({ enabled: true, dailyTokenCeiling: 0, dailyAudioCalls: 10 });
+    expect(await rejected(await post({ bytes: PNG_OK, type: 'image/png' }))).toMatchObject({ status: 429, reason: 'budget' });
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('межі, сигнатури, прогноз, розбір відповіді', () => {
   it('сигнатури: PNG, PDF, TIFF; невідоме — undefined', () => {
     expect([sniff(PNG), sniff(PDF), sniff(TIFF), sniff(new Uint8Array([1, 2, 3]))]).toEqual(['image/png', 'application/pdf', 'image/tiff', undefined]);

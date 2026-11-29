@@ -8,7 +8,7 @@ export const SpeakRequest = z.object({ text: z.string().trim().min(1).max(1000) 
  * відмова — JSON за цією схемою.
  */
 export const SpeakError = z
-  .object({ ok: z.literal(false), reason: z.enum(['invalid', 'quota', 'model']), message: z.string() })
+  .object({ ok: z.literal(false), reason: z.enum(['invalid', 'quota', 'model', 'disabled', 'budget']), message: z.string() })
   .strict();
 
 export type SpeakRequest = z.infer<typeof SpeakRequest>;
