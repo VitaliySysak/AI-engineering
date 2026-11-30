@@ -25,7 +25,7 @@
 | Мультиагентна функціональність із бюджетом | 03 | [multiagent.md](multiagent.md): вердикт «не окупилося» | так |
 | Памʼять харнеса і глибоке дослідження | 04 | [memory.md](memory.md) | так |
 | Мультимодальний вхід і мовлення / транскрипція | 05 | [multimodal.md](multimodal.md): 12 випадків на Production | так; квота з AI Studio — [знімок](aistudio-rate-limit.png) |
-| Зміцнення деплою | 06 | [hardening.md](hardening.md) | так, крім правила частоти у Vercel Firewall — **не створено** (Custom Rules 0, [знімок](hardening-firewall.png)); захист Preview — [знімок](hardening-protection.png) |
+| Зміцнення деплою | 06 | [hardening.md](hardening.md) | так: вимикач, стеля (429 `budget`) і правило частоти Firewall (20/хв на IP, 429 з 21-го запиту) перевірено на Production; знімки — [правило](hardening-rate-rule.png), [захист Preview](hardening-protection.png) |
 | Аудит вартості | 07 | [cost.md](cost.md) | так |
 | Взаємна відтворюваність у парах | 08 | [repro.md](repro.md) | **ні — обміну з партнером не було** |
 | README, числа, висновок, зауваження передзахисту | 09 | цей файл | так, крім передзахисту (заняття 14 ще не було) |
