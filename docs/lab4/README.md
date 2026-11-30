@@ -4,14 +4,14 @@
 форк чужого проєкту: https://github.com/VitaliySysak/axios (оригінал — https://github.com/axios/axios, MIT) ·
 задеплоєний застосунок: https://ai-lab1-sage.vercel.app/multimodal.
 
-Поданий SHA курсового репозиторію: _див. рядок «CI на поданому SHA» нижче — дописується останнім комітом_.
+Поданий SHA курсового репозиторію: **`a620a54`** (останній коміт із кодом і доказами; наступний коміт додає лише це посилання в README).
 
 ## Таблиця прийняття
 
 | критерій | крок | доказ | стан |
 |---|---|---|---|
 | Той самий курсовий репозиторій; `docs/lab1–3` на місці; нові докази в `docs/lab4/` | брама | [docs/](../) | так |
-| CI на `main` зелений на поданому SHA (типи, лінт, тести, збірка) | брама | _посилання на прогін Actions — останнім комітом_ | обовʼязкові `types/lint/tests/build` зелені на кожному злитті; `evals` (брама Лаб. 3, не обовʼязкова в ruleset) падали на таймауті через ліміти Gemini (429) 2026-11-29 — див. [autonomy-log.md](autonomy-log.md), сесія 6 |
+| CI на `main` зелений на поданому SHA (типи, лінт, тести, збірка) | брама | `a620a54`: [gates — types, lint, tests, build, record — success](https://github.com/VitaliySysak/AI-engineering/actions/runs/46391440297), [CI — success](https://github.com/VitaliySysak/AI-engineering/actions/runs/46391440248) | так. `evals` (брама Лаб. 3) на `main` пропускається за умовою workflow; на гілках кроків 04–05 вона падала на таймауті через ліміти Gemini (429) — див. [autonomy-log.md](autonomy-log.md), сесія 6 |
 | Обидва репозиторії публічні | брама | курсовий і форк — посилання вгорі | так (перевірка в приватному вікні — автор) |
 | Чужий проєкт — не мій і не одногрупника; ліцензія збережена й записана | брама | [context.md](context.md) (MIT, permalink на `LICENSE` форка); вибір серед 10 кандидатів | так |
 | Харнес Лаб. 3 прогнався по чужому коду | брама | [traces/harness-fork/](traces/harness-fork/) — `f-01` (приймання 3/3, **заблоковано брамою безпеки** через адресу в прикладі), `f-02` (pass, 13,5 с); обгортка [scripts/harness/run-fork-task.ts](../../scripts/harness/run-fork-task.ts) над `runTaskTraced`/`claudeRunner`; артефакти з дифом — у форку `lab4-evidence/harness/` | так |
